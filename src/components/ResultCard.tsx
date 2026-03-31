@@ -177,33 +177,6 @@ export default function ResultCard({ result, onRetake, onShowcase }: ResultCardP
         </motion.p>
 
         <motion.div
-          className="rounded-2xl p-6 max-w-md w-full mb-8"
-          style={{ backgroundColor: "#f2efe5" }}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.1 }}
-        >
-          <h3 className="font-semibold mb-3" style={{ color: "#5a6a5a" }}>
-            Fun Facts
-          </h3>
-          <ul className="text-left space-y-2">
-            {result.funFacts.map((fact, i) => (
-              <motion.li
-                key={i}
-                className="text-sm flex gap-2"
-                style={{ color: "#8a9088" }}
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 1.3 + i * 0.15 }}
-              >
-                <span style={{ color: "#a8d5ba" }}>✦</span>
-                <span>{fact}</span>
-              </motion.li>
-            ))}
-          </ul>
-        </motion.div>
-
-        <motion.div
           className="flex flex-col sm:flex-row gap-3"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
