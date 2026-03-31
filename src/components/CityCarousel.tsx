@@ -2,7 +2,25 @@
 
 import { useState, useRef } from "react";
 import { motion, AnimatePresence, useMotionValue, useTransform, PanInfo } from "framer-motion";
-import { allCities, type CityResult } from "@/data/quizData";
+import { allCities, type CityResult, type CityId } from "@/data/quizData";
+
+const catImages: Record<CityId, string> = {
+  rome: "/cats/rome.png",
+  florence: "/cats/florence.png",
+  venice: "/cats/venice.png",
+  naples: "/cats/naples.png",
+  milan: "/cats/milan.png",
+  amalfi: "/cats/amalfi_coast.png",
+  "cinque-terre": "/cats/cinque_terre.png",
+  siena: "/cats/siena.png",
+  bologna: "/cats/bologna.png",
+  verona: "/cats/verona.png",
+  palermo: "/cats/palermo.png",
+  "lake-como": "/cats/lake_como.png",
+  turin: "/cats/turin.png",
+  capri: "/cats/capri.png",
+  matera: "/cats/matera.png",
+};
 
 interface CityCarouselProps {
   onBack: () => void;
@@ -13,10 +31,10 @@ function ImageGallery({ city }: { city: CityResult }) {
   const [activeImg, setActiveImg] = useState(0);
 
   return (
-    <div className="w-full max-w-2xl">
+    <div className="w-full max-w-2xl mx-auto">
       {/* Main image */}
       <motion.div
-        className="relative w-full h-64 sm:h-80 rounded-3xl overflow-hidden mb-3"
+        className="relative w-full h-56 sm:h-72 rounded-3xl overflow-hidden mb-3"
         style={{ boxShadow: "0 8px 32px rgba(140, 160, 140, 0.15)" }}
       >
         <AnimatePresence mode="wait">
@@ -60,9 +78,9 @@ function ImageGallery({ city }: { city: CityResult }) {
         {activeImg > 0 && (
           <motion.button
             onClick={() => setActiveImg(activeImg - 1)}
-            className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center z-20 cursor-pointer text-sm"
-            style={{ backgroundColor: "rgba(255,255,255,0.7)", color: "#4a5a4a" }}
-            whileHover={{ scale: 1.1, backgroundColor: "rgba(255,255,255,0.9)" }}
+            className="absolute left-3 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full flex items-center justify-center z-20 cursor-pointer text-2xl font-bold"
+            style={{ backgroundColor: "rgba(255,255,255,0.85)", color: "#4a5a4a" }}
+            whileHover={{ scale: 1.15, backgroundColor: "rgba(255,255,255,0.95)" }}
             whileTap={{ scale: 0.9 }}
           >
             ‹
@@ -71,9 +89,9 @@ function ImageGallery({ city }: { city: CityResult }) {
         {activeImg < city.images.length - 1 && (
           <motion.button
             onClick={() => setActiveImg(activeImg + 1)}
-            className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center z-20 cursor-pointer text-sm"
-            style={{ backgroundColor: "rgba(255,255,255,0.7)", color: "#4a5a4a" }}
-            whileHover={{ scale: 1.1, backgroundColor: "rgba(255,255,255,0.9)" }}
+            className="absolute right-3 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full flex items-center justify-center z-20 cursor-pointer text-2xl font-bold"
+            style={{ backgroundColor: "rgba(255,255,255,0.85)", color: "#4a5a4a" }}
+            whileHover={{ scale: 1.15, backgroundColor: "rgba(255,255,255,0.95)" }}
             whileTap={{ scale: 0.9 }}
           >
             ›
@@ -89,8 +107,8 @@ function ImageGallery({ city }: { city: CityResult }) {
             onClick={() => setActiveImg(i)}
             className="relative rounded-xl overflow-hidden cursor-pointer"
             style={{
-              width: 56,
-              height: 40,
+              width: 80,
+              height: 56,
               border: i === activeImg ? "2px solid #8bbca0" : "2px solid transparent",
               opacity: i === activeImg ? 1 : 0.5,
             }}
@@ -111,17 +129,18 @@ function ImageGallery({ city }: { city: CityResult }) {
 }
 
 function CitySlide({ city, isActive }: { city: CityResult; isActive: boolean }) {
-  const geminiUrl = `https://gemini.google.com/app?q=${encodeURIComponent(`Tell me everything about visiting ${city.name}, Italy — best things to do, food to try, hidden gems, and tips for May`)}`;
+  const geminiUrl = `https://gemini.google.com/app?q=${encodeURIComponent(`I'm planning a trip to ${city.name}, Italy. List the key districts and neighborhoods of ${city.name}, and for each one tell me the top activities, must-see attractions, best local restaurants, and any hidden gems. Also suggest the best time of day to visit each district.`)}`;
 
   return (
     <motion.div
-      className="flex flex-col items-center w-full min-h-screen px-4 py-8 sm:py-12"
+      className="flex flex-col items-center w-full min-h-screen px-2 sm:px-4 py-8 sm:py-12"
       initial={{ opacity: 0, scale: 0.97 }}
       animate={{ opacity: isActive ? 1 : 0.3, scale: isActive ? 1 : 0.97 }}
       transition={{ duration: 0.4 }}
     >
       {/* Image gallery */}
       <motion.div
+        className="w-full"
         initial={{ y: 30, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 0.1, duration: 0.5 }}
@@ -129,31 +148,43 @@ function CitySlide({ city, isActive }: { city: CityResult; isActive: boolean }) 
         <ImageGallery city={city} />
       </motion.div>
 
-      {/* City name and region */}
-      <motion.div
-        className="flex items-center gap-2 mt-5 mb-1"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.15 }}
-      >
-        <span className="text-3xl">{city.emoji}</span>
-        <h2 className="text-2xl sm:text-3xl font-bold" style={{ color: "#4a5a4a" }}>
-          {city.name}
-        </h2>
-        <span className="text-xs px-2 py-0.5 rounded-lg" style={{ backgroundColor: "#eef5ee", color: "#5a7a5a" }}>
-          {city.region}
-        </span>
-      </motion.div>
+      {/* Cat mascot + City name & tagline row */}
+      <div className="flex items-center gap-4 sm:gap-6 mt-5 mb-4 max-w-2xl w-full justify-center">
+        <motion.div
+          className="shrink-0"
+          initial={{ scale: 0, rotate: -15 }}
+          animate={{ scale: 1, rotate: 0 }}
+          transition={{ type: "spring", stiffness: 200, damping: 14, delay: 0.15 }}
+        >
+          <img
+            src={catImages[city.id]}
+            alt={`${city.name} cat mascot`}
+            className="w-24 h-24 sm:w-32 sm:h-32 object-contain drop-shadow-lg"
+          />
+        </motion.div>
 
-      {/* Tagline */}
-      <motion.p
-        className="text-lg font-semibold bg-gradient-to-r from-[#7cb89e] to-[#7aaec5] bg-clip-text text-transparent mb-4 text-center"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.2 }}
-      >
-        {city.tagline}
-      </motion.p>
+        <motion.div
+          className="flex flex-col"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.15 }}
+        >
+          <div className="flex items-center gap-2 mb-1">
+            <span className="text-3xl">{city.emoji}</span>
+            <h2 className="text-2xl sm:text-3xl font-bold" style={{ color: "#4a5a4a" }}>
+              {city.name}
+            </h2>
+            <span className="text-xs px-2 py-0.5 rounded-lg" style={{ backgroundColor: "#eef5ee", color: "#5a7a5a" }}>
+              {city.region}
+            </span>
+          </div>
+          <p
+            className="text-lg font-semibold bg-gradient-to-r from-[#7cb89e] to-[#7aaec5] bg-clip-text text-transparent"
+          >
+            {city.tagline}
+          </p>
+        </motion.div>
+      </div>
 
       {/* Description */}
       <motion.p
@@ -279,7 +310,7 @@ export default function CityCarousel({ onBack, highlightCity }: CityCarouselProp
           borderBottom: "1px solid #e8e3d6",
         }}
       >
-        <div className="flex items-center justify-between px-4 py-3 max-w-3xl mx-auto">
+        <div className="flex items-center justify-between px-4 py-3">
           <motion.button
             onClick={onBack}
             className="flex items-center gap-1 text-sm font-medium cursor-pointer"
@@ -335,11 +366,11 @@ export default function CityCarousel({ onBack, highlightCity }: CityCarouselProp
           borderTop: "1px solid #e8e3d6",
         }}
       >
-        <div className="flex items-center justify-center gap-6">
+        <div className="flex items-center justify-center gap-8">
           <motion.button
             onClick={() => goTo(currentIndex - 1)}
             disabled={currentIndex === 0}
-            className="w-12 h-12 rounded-2xl flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+            className="w-14 h-14 rounded-2xl flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer text-xl font-bold"
             style={{ backgroundColor: "#eef5ee", color: "#5a7a5a" }}
             whileHover={{ scale: currentIndex > 0 ? 1.1 : 1 }}
             whileTap={{ scale: 0.9 }}
@@ -347,11 +378,11 @@ export default function CityCarousel({ onBack, highlightCity }: CityCarouselProp
             ←
           </motion.button>
 
-          <div className="text-center min-w-[120px]">
-            <p className="text-sm font-semibold" style={{ color: "#4a5a4a" }}>
+          <div className="text-center min-w-[140px]">
+            <p className="text-base font-semibold" style={{ color: "#4a5a4a" }}>
               {cities[currentIndex].name}
             </p>
-            <p className="text-xs" style={{ color: "#b0b8ae" }}>
+            <p className="text-sm" style={{ color: "#b0b8ae" }}>
               {cities[currentIndex].emoji}
             </p>
           </div>
@@ -359,7 +390,7 @@ export default function CityCarousel({ onBack, highlightCity }: CityCarouselProp
           <motion.button
             onClick={() => goTo(currentIndex + 1)}
             disabled={currentIndex === cities.length - 1}
-            className="w-12 h-12 rounded-2xl flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+            className="w-14 h-14 rounded-2xl flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer text-xl font-bold"
             style={{ backgroundColor: "#eef5ee", color: "#5a7a5a" }}
             whileHover={{ scale: currentIndex < cities.length - 1 ? 1.1 : 1 }}
             whileTap={{ scale: 0.9 }}

@@ -2,8 +2,26 @@
 
 import { motion } from "framer-motion";
 import { useEffect, useState, useCallback } from "react";
-import type { CityResult } from "@/data/quizData";
+import type { CityResult, CityId } from "@/data/quizData";
 import ItalyMap from "./ItalyMap";
+
+const catImages: Record<CityId, string> = {
+  rome: "/cats/rome.png",
+  florence: "/cats/florence.png",
+  venice: "/cats/venice.png",
+  naples: "/cats/naples.png",
+  milan: "/cats/milan.png",
+  amalfi: "/cats/amalfi_coast.png",
+  "cinque-terre": "/cats/cinque_terre.png",
+  siena: "/cats/siena.png",
+  bologna: "/cats/bologna.png",
+  verona: "/cats/verona.png",
+  palermo: "/cats/palermo.png",
+  "lake-como": "/cats/lake_como.png",
+  turin: "/cats/turin.png",
+  capri: "/cats/capri.png",
+  matera: "/cats/matera.png",
+};
 
 interface ResultCardProps {
   result: CityResult;
@@ -90,12 +108,16 @@ export default function ResultCard({ result, onRetake, onShowcase }: ResultCardP
         transition={{ duration: 0.6 }}
       >
         <motion.div
-          className="text-8xl mb-4"
+          className="mb-4"
           initial={{ scale: 0, rotate: -180 }}
           animate={{ scale: 1, rotate: 0 }}
           transition={{ type: "spring", stiffness: 200, damping: 12, delay: 0.2 }}
         >
-          {result.emoji}
+          <img
+            src={catImages[result.id]}
+            alt={`${result.name} cat mascot`}
+            className="w-28 h-28 sm:w-36 sm:h-36 object-contain drop-shadow-lg"
+          />
         </motion.div>
 
         <motion.p
@@ -126,6 +148,23 @@ export default function ResultCard({ result, onRetake, onShowcase }: ResultCardP
         >
           {result.tagline}
         </motion.p>
+
+        {/* Share to Telegram */}
+        <motion.a
+          href={`https://t.me/share/url?url=${encodeURIComponent(typeof window !== "undefined" ? `${window.location.origin}${catImages[result.id]}` : "")}&text=${encodeURIComponent(`Meow-meow-mia, here we go again! I just got ${result.name}! ${result.emoji}\n\nApparently my soul is made of ${result.name === "Naples" ? "pizza dough and chaos" : result.name === "Rome" ? "ancient ruins and espresso" : result.name === "Venice" ? "canal water and romance" : result.name === "Milan" ? "fashion and overpriced coffee" : result.name === "Florence" ? "Renaissance art and leather goods" : result.name === "Bologna" ? "pasta and strong opinions" : result.name === "Amalfi Coast" ? "lemon zest and cliffside vibes" : result.name === "Cinque Terre" ? "colorful houses and hiking sweat" : result.name === "Verona" ? "Shakespeare drama and wine" : result.name === "Palermo" ? "cannoli and controlled chaos" : result.name === "Lake Como" ? "George Clooney energy and boat rides" : result.name === "Turin" ? "chocolate and mystery" : result.name === "Capri" ? "sunscreen and main character energy" : result.name === "Matera" ? "cave dwellings and ancient wisdom" : "vibes and carbs"}. I don't make the rules.\n\nFind your Italian city: ${typeof window !== "undefined" ? window.location.origin : ""}`)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mb-6 px-4 py-1.5 rounded-xl text-xs font-medium cursor-pointer inline-flex items-center gap-1.5"
+          style={{ backgroundColor: "#d4eef8", color: "#5a8a9a" }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.8 }}
+          whileHover={{ scale: 1.04, boxShadow: "0 4px 12px rgba(0,136,204,0.15)" }}
+          whileTap={{ scale: 0.97 }}
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.479.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+          Share to Telegram
+        </motion.a>
 
         <motion.p
           className="max-w-md mb-8 leading-relaxed"
@@ -203,6 +242,7 @@ export default function ResultCard({ result, onRetake, onShowcase }: ResultCardP
         >
           View on the map
         </motion.button>
+
       </motion.div>
 
       <ItalyMap isOpen={showMap} onClose={closeMap} highlightCity={result} />
